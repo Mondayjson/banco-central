@@ -22,7 +22,7 @@ async function makeUsersFile() {
     await fs.readFile("./users.json", "utf-8");
   } catch (e) {
     if (e.code === "ENOENT") {
-      await fs.writeFile("./users.json", []);
+      await fs.writeFile("./users.json", "[]");
     } else {
       console.log(e.message);
     }
@@ -56,26 +56,33 @@ async function showCadastro() {
 async function validateLogin(credentials) {
   const { user, key } = credentials;
 
-  TODO;
+  //to do
 }
 
 async function loadUsers() {
-  try {
-    const users = await fs.readFile("./users.json", "utf-8");
-    usersObj = JSON.parse(users);
-    return usersObj;
-  } catch (e) {
-    console.log(e.message);
-  }
+  const users = await fs.readFile("./users.json", "utf-8");
+  return JSON.parse(users);
 }
 
-async function createAccont(credentials) {
+async function createAccount(credentials) {
   const usersObj = await loadUsers();
+  const exist = usersObj.some((user) => user.user === credentials.user);
+
+  if (exist) {
+    console.log("\nEssa conta ja foi registrada!");
+    console.log("Retorne ao menu e escolha a opcão [E]ntrar usando esses dados\n");
+    return;
+  }
+  usersObj.push(credentials);
+  const data = JSON.stringify(usersObj, null, 2);
+  await fs.writeFile("./users.json", data);
+  console.log("\nConta cadastrada com sucesso!");
+  return;
 }
 
 async function checkAnswer() {
   while (true) {
-    r = await rl.question("Aguardando resposta: \n");
+    const r = await rl.question("Aguardando resposta: \n");
 
     if (["e", "entrar"].includes(r.toLocaleLowerCase())) {
       return await showEntrar();
@@ -92,33 +99,28 @@ async function checkAnswer() {
 }
 
 async function inicio() {
-  const name = await rl.question("qual seu nome?: ");
+  await makeUsersFile();
 
-  console.log(`\nOlá ${name}`);
+  while (true) {
+    showWelcome();
+    showMenu();
 
-  showWelcome();
-  showMenu();
+    const answer = await checkAnswer();
 
-  makeUsersFile();
+    switch (answer.action) {
+      case "login":
+        await validateLogin(answer);
+        break;
 
-  const answer = await checkAnswer();
+      case "cadastro":
+        await createAccount(answer);
+        break;
 
-  switch (answer.action) {
-    case "login":
-      await validateLogin(answer);
-      break;
-
-    case "cadastro":
-      await createAccont(answer);
-      break;
-
-    case "exit":
-      break;
+      case "exit":
+        rl.close();
+        return;
+    }
   }
-
-  rl.close();
 }
 
 inicio();
-
-// bla
