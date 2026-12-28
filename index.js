@@ -1,6 +1,6 @@
 const readline = require("node:readline/promises");
 const fs = require("node:fs/promises");
-const { todo } = require("node:test");
+const { randomUUID } = require("node:crypto");
 
 const rl = readline.createInterface({
   input: process.stdin,
@@ -73,7 +73,12 @@ async function createAccount(credentials) {
     console.log("Retorne ao menu e escolha a opcão [E]ntrar usando esses dados\n");
     return;
   }
-  usersObj.push(credentials);
+  const newUser = {
+    id: randomUUID(),
+    user: credentials.user,
+    key: credentials.key,
+  };
+  usersObj.push(newUser);
   const data = JSON.stringify(usersObj, null, 2);
   await fs.writeFile("./users.json", data);
   console.log("\nConta cadastrada com sucesso!");
