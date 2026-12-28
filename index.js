@@ -1,6 +1,10 @@
 const readline = require("node:readline/promises");
 const fs = require("node:fs/promises");
 const { randomUUID } = require("node:crypto");
+const crypto = require("node:crypto");
+const { promisify } = require("node:util");
+
+const scryptAsync = promisify(crypto.scrypt);
 
 const rl = readline.createInterface({
   input: process.stdin,
@@ -73,10 +77,16 @@ async function createAccount(credentials) {
     console.log("Retorne ao menu e escolha a opcão [E]ntrar usando esses dados\n");
     return;
   }
+
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derivedKey = await scryptAsync(credentials.key, salt, 64);
+  const hash = derivedKey.toString("hex");
+
   const newUser = {
     id: randomUUID(),
     user: credentials.user,
-    key: credentials.key,
+    salt,
+    passwordHash: hash,
   };
   usersObj.push(newUser);
   const data = JSON.stringify(usersObj, null, 2);
