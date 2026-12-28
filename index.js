@@ -65,13 +65,25 @@ async function validateLogin(credentials) {
   const registeredUser = usersObj.find((data) => data.user === user);
 
   if (!registeredUser) {
-    console.log("\nUSUARIO INEXISTENTE!\n");
-    return;
+    return {
+      success: false,
+      reason: "user_not_found",
+    };
   }
 
   const checkHash = await scryptAsync(key, registeredUser.salt, 64);
 
-  console.log(checkHash.toString("hex") === registeredUser.passwordHash);
+  if (checkHash.toString("hex") === registeredUser.passwordHash) {
+    console.log("senha correta");
+    return {
+      success: true,
+    };
+  } else {
+    return {
+      success: false,
+      reason: "invalid_password",
+    };
+  }
 }
 
 async function loadUsers() {
@@ -134,10 +146,17 @@ async function inicio() {
     const answer = await checkAnswer();
 
     switch (answer.action) {
-      case "login":
-        await validateLogin(answer);
+      case "login": {
+        result = await validateLogin(answer);
+        if (result.success) {
+          console.log("result deu true");
+        } else if (result.reason === "invalid_password") {
+          console.log("senha incorreta!");
+        } else if (result.reason === "user_not_found") {
+          console.log("usuario não encontrado");
+        }
         break;
-
+      }
       case "cadastro":
         await createAccount(answer);
         break;
