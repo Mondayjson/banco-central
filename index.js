@@ -60,7 +60,18 @@ async function showCadastro() {
 async function validateLogin(credentials) {
   const { user, key } = credentials;
 
-  //to do
+  const usersObj = await loadUsers();
+
+  const registeredUser = usersObj.find((data) => data.user === user);
+
+  if (!registeredUser) {
+    console.log("\nUSUARIO INEXISTENTE!\n");
+    return;
+  }
+
+  const checkHash = await scryptAsync(key, registeredUser.salt, 64);
+
+  console.log(checkHash.toString("hex") === registeredUser.passwordHash);
 }
 
 async function loadUsers() {
