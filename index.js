@@ -22,6 +22,16 @@ function showMenu() {
   console.log("[S] Sair");
 }
 
+async function showAccount(userData) {
+  console.log(userData.user);
+  console.log(userData.id);
+
+  console.log("\nMENU");
+  console.log("Saldo", "bla", "bla", "bla");
+
+  answer = await rl.question("Aguardando resposta: \n");
+}
+
 async function makeUsersFile() {
   try {
     await fs.readFile("./users.json", "utf-8");
@@ -72,6 +82,8 @@ async function validateLogin(credentials) {
     };
   }
 
+  const { salt, passwordHash, ...userData } = registeredUser;
+
   const checkHash = await scryptAsync(key, registeredUser.salt, 64);
 
   const storedHash = Buffer.from(registeredUser.passwordHash, "hex");
@@ -88,6 +100,7 @@ async function validateLogin(credentials) {
   if (isValid) {
     return {
       success: true,
+      data: userData,
     };
   } else {
     return {
@@ -163,6 +176,7 @@ async function inicio() {
         const result = await validateLogin(answer);
         if (result.success) {
           console.log("result deu true");
+          await showAccount(result.data);
         } else if (result.reason === "invalid_password") {
           console.log("senha incorreta!");
         } else if (result.reason === "user_not_found") {
