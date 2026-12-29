@@ -3,7 +3,6 @@ const fs = require("node:fs/promises");
 const { randomUUID } = require("node:crypto");
 const crypto = require("node:crypto");
 const { promisify } = require("node:util");
-const { compileFunction } = require("node:vm");
 
 const scryptAsync = promisify(crypto.scrypt);
 
@@ -22,11 +21,15 @@ function showMenu() {
   console.log("[S] Sair");
 }
 
+async function pressEnter() {
+  return await rl.question("ENTER: \n");
+}
+
 async function showBalance(userData) {
   const balance = moneyFormat(userData);
   console.log(`\n${userData.user} seu saldo é de:`);
   console.log(balance);
-  await rl.question("ENTER: ");
+  await pressEnter();
 }
 
 function moneyFormat(userData) {
@@ -39,16 +42,13 @@ function moneyFormat(userData) {
 
 async function deposit(userData) {
   const users = await loadUsers();
-
   const account = users.find((user) => user.id === userData.id);
-
   const value = await rl.question(" $ Insira um valor: ");
-
   const amount = Number(value);
 
   if (!Number.isFinite(amount) || amount <= 0) {
     console.log("Valor inválido!");
-    await rl.question("ENTER: ");
+    await pressEnter();
     return;
   }
 
@@ -60,7 +60,7 @@ async function deposit(userData) {
 
   await fs.writeFile("./users.json", data);
   console.log("Depositado!");
-  await rl.question("ENTER: ");
+  await pressEnter();
 }
 
 async function showAccount(userData) {
@@ -76,7 +76,7 @@ async function showAccount(userData) {
     const options = ["1", "2", "3", "4", "5", "6"];
     if (!options.includes(answer)) {
       console.log("\nResposta Invalida!");
-      await rl.question("ENTER: ");
+      await pressEnter();
     }
 
     switch (answer) {
@@ -104,9 +104,6 @@ async function showAccount(userData) {
         return;
         break;
     }
-
-    if (["s", "Saldo"].includes(answer.toLocaleLowerCase())) {
-    }
   }
 }
 
@@ -123,8 +120,8 @@ async function makeUsersFile() {
 }
 
 async function showEntrar() {
-  const user = await rl.question("Informe seu usuario: \n");
-  const key = await rl.question("Informe sua senha: \n");
+  const user = await rl.question("Username: \n");
+  const key = await rl.question("Password: \n");
 
   return {
     action: "login",
@@ -134,10 +131,8 @@ async function showEntrar() {
 }
 
 async function showCadastro() {
-  console.log("Insira um usuario e uma senha:\n");
-
-  const user = await rl.question("usuario: ");
-  const key = await rl.question("senha: ");
+  const user = await rl.question("Username: ");
+  const key = await rl.question("Password: ");
 
   return {
     action: "cadastro",
@@ -198,8 +193,8 @@ async function createAccount(credentials) {
   const exist = usersObj.some((user) => user.user === credentials.user);
 
   if (exist) {
-    console.log("\nEssa conta ja foi registrada!");
-    console.log("Retorne ao menu e escolha a opcão [E]ntrar usando esses dados\n");
+    console.log("\nUsername Indisponivel!");
+    await pressEnter();
     return;
   }
 
@@ -219,6 +214,7 @@ async function createAccount(credentials) {
   const data = JSON.stringify(usersObj, null, 2);
   await fs.writeFile("./users.json", data);
   console.log("\nConta cadastrada com sucesso!");
+  await pressEnter();
   return;
 }
 
@@ -235,7 +231,7 @@ async function checkAnswer() {
       return { action: "exit" };
     } else {
       console.log("\nRESPOSTA INVALIDA!\n");
-      await rl.question("ENTER: ");
+      await pressEnter();
       showMenu();
     }
   }
@@ -256,11 +252,14 @@ async function inicio() {
         if (result.success) {
           await showAccount(result.data);
         } else if (result.reason === "invalid_password") {
-          console.log("senha incorreta!");
+          console.log("\nsenha incorreta!");
+          await pressEnter();
         } else if (result.reason === "user_not_found") {
-          console.log("usuario não encontrado");
+          console.log("\nusuario não encontrado");
+          await pressEnter();
         } else if (result.reason === "invalid_hash") {
-          console.log("Hash invalido ou corrompido");
+          console.log("\nHash invalido ou corrompido");
+          await pressEnter();
         }
         break;
       }
