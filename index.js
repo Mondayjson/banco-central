@@ -16,9 +16,9 @@ function showWelcome() {
 }
 
 function showMenu() {
-  console.log("[E] Entrar");
-  console.log("[C] Cadastrar");
-  console.log("[S] Sair");
+  console.log("[1]Entrar");
+  console.log("[2]Cadastrar");
+  console.log("[3]Sair");
 }
 
 async function pressEnter() {
@@ -43,8 +43,13 @@ function moneyFormat(userData) {
 async function deposit(userData) {
   const users = await loadUsers();
   const account = users.find((user) => user.id === userData.id);
+  if (!account) {
+    console.log("Conta não encontrada!");
+    await pressEnter();
+    return;
+  }
   const value = await rl.question(" $ Insira um valor: ");
-  const amount = Number(value);
+  const amount = Number(value.replace(",", ".")) * 100;
 
   if (!Number.isFinite(amount) || amount <= 0) {
     console.log("Valor inválido!");
@@ -54,16 +59,16 @@ async function deposit(userData) {
 
   account.balance += amount;
 
-  userData.balance = account.balance;
-
   const data = JSON.stringify(users, null, 2);
 
   await fs.writeFile("./users.json", data);
+  userData.balance = account.balance;
   console.log("Depositado!");
   await pressEnter();
 }
 
 async function showAccount(userData) {
+  const options = ["1", "2", "3", "4", "5", "6"];
   while (true) {
     console.log("\nUsername: ", userData.user);
     console.log("Chave pix: ", userData.id);
@@ -73,7 +78,6 @@ async function showAccount(userData) {
     console.log("[4]Deposito", "[5]Saque", "[6]Sair");
 
     const answer = await rl.question("Aguardando resposta: \n");
-    const options = ["1", "2", "3", "4", "5", "6"];
     if (!options.includes(answer)) {
       console.log("\nResposta Invalida!");
       await pressEnter();
@@ -102,7 +106,6 @@ async function showAccount(userData) {
 
       case "6":
         return;
-        break;
     }
   }
 }
@@ -222,11 +225,11 @@ async function checkAnswer() {
   while (true) {
     const r = await rl.question("Aguardando resposta: \n");
 
-    if (["e", "entrar"].includes(r.toLocaleLowerCase())) {
+    if (r === "1") {
       return await showEntrar();
-    } else if (["c", "Cadastrar"].includes(r.toLocaleLowerCase())) {
+    } else if (r === "2") {
       return await showCadastro();
-    } else if (["s", "sair"].includes(r.toLocaleLowerCase())) {
+    } else if (r === "3") {
       console.log("O Banco Central agradeçe sua preferencia até mais!");
       return { action: "exit" };
     } else {
