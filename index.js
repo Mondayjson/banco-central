@@ -22,14 +22,51 @@ function showMenu() {
   console.log("[S] Sair");
 }
 
+async function showBalance(userData) {
+  console.log(`${userData.user} seu saldo é de:\n${userData.balance}`);
+  await rl.question("ENTER: ");
+  return;
+}
+
 async function showAccount(userData) {
-  console.log(userData.user);
-  console.log(userData.id);
+  while (true) {
+    console.log("\nUsername: ", userData.user);
+    console.log("Chave pix: ", userData.id);
 
-  console.log("\nMENU");
-  console.log("Saldo", "bla", "bla", "bla");
+    console.log("\nMENU");
+    console.log("[1]Saldo", "[2]Pix", "[3]Historico");
+    console.log("[4]Deposito", "[5]Saque", "[6]Sair");
 
-  answer = await rl.question("Aguardando resposta: \n");
+    const answer = await rl.question("Aguardando resposta: \n");
+    switch (answer) {
+      case "1":
+        await showBalance(userData);
+        break;
+
+      case "2":
+        //
+        break;
+
+      case "3":
+        //
+        break;
+
+      case "4":
+        //
+        break;
+
+      case "5":
+        //
+        break;
+
+      case "6":
+        return;
+        break;
+    }
+
+    if (["s", "Saldo"].includes(answer.toLocaleLowerCase())) {
+    }
+  }
 }
 
 async function makeUsersFile() {
@@ -175,7 +212,6 @@ async function inicio() {
       case "login": {
         const result = await validateLogin(answer);
         if (result.success) {
-          console.log("result deu true");
           await showAccount(result.data);
         } else if (result.reason === "invalid_password") {
           console.log("senha incorreta!");
