@@ -23,9 +23,44 @@ function showMenu() {
 }
 
 async function showBalance(userData) {
-  console.log(`${userData.user} seu saldo é de:\n${userData.balance}`);
+  const balance = moneyFormat(userData);
+  console.log(`\n${userData.user} seu saldo é de:`);
+  console.log(balance);
   await rl.question("ENTER: ");
-  return;
+}
+
+function moneyFormat(userData) {
+  const currency = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+  return currency.format(userData.balance / 100);
+}
+
+async function deposit(userData) {
+  const users = await loadUsers();
+
+  const account = users.find((user) => user.id === userData.id);
+
+  const value = await rl.question(" $ Insira um valor: ");
+
+  const amount = Number(value);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    console.log("Valor inválido!");
+    await rl.question("ENTER: ");
+    return;
+  }
+
+  account.balance += amount;
+
+  userData.balance = account.balance;
+
+  const data = JSON.stringify(users, null, 2);
+
+  await fs.writeFile("./users.json", data);
+  console.log("Depositado!");
+  await rl.question("ENTER: ");
 }
 
 async function showAccount(userData) {
@@ -38,6 +73,12 @@ async function showAccount(userData) {
     console.log("[4]Deposito", "[5]Saque", "[6]Sair");
 
     const answer = await rl.question("Aguardando resposta: \n");
+    const options = ["1", "2", "3", "4", "5", "6"];
+    if (!options.includes(answer)) {
+      console.log("\nResposta Invalida!");
+      await rl.question("ENTER: ");
+    }
+
     switch (answer) {
       case "1":
         await showBalance(userData);
@@ -52,7 +93,7 @@ async function showAccount(userData) {
         break;
 
       case "4":
-        //
+        await deposit(userData);
         break;
 
       case "5":
@@ -194,6 +235,7 @@ async function checkAnswer() {
       return { action: "exit" };
     } else {
       console.log("\nRESPOSTA INVALIDA!\n");
+      await rl.question("ENTER: ");
       showMenu();
     }
   }
