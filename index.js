@@ -3,6 +3,7 @@ const fs = require("node:fs/promises");
 const { randomUUID } = require("node:crypto");
 const crypto = require("node:crypto");
 const { promisify } = require("node:util");
+const { compileFunction } = require("node:vm");
 
 const scryptAsync = promisify(crypto.scrypt);
 
@@ -73,8 +74,18 @@ async function validateLogin(credentials) {
 
   const checkHash = await scryptAsync(key, registeredUser.salt, 64);
 
-  if (checkHash.toString("hex") === registeredUser.passwordHash) {
-    console.log("senha correta");
+  const storedHash = Buffer.from(registeredUser.passwordHash, "hex");
+
+  if (checkHash.length !== storedHash.length) {
+    return {
+      success: false,
+      reason: "invalid_hash",
+    };
+  }
+
+  const isValid = crypto.timingSafeEqual(checkHash, storedHash);
+
+  if (isValid) {
     return {
       success: true,
     };
@@ -110,6 +121,8 @@ async function createAccount(credentials) {
     user: credentials.user,
     salt,
     passwordHash: hash,
+    balance: 0,
+    transactions: [],
   };
   usersObj.push(newUser);
   const data = JSON.stringify(usersObj, null, 2);
@@ -147,13 +160,15 @@ async function inicio() {
 
     switch (answer.action) {
       case "login": {
-        result = await validateLogin(answer);
+        const result = await validateLogin(answer);
         if (result.success) {
           console.log("result deu true");
         } else if (result.reason === "invalid_password") {
           console.log("senha incorreta!");
         } else if (result.reason === "user_not_found") {
           console.log("usuario não encontrado");
+        } else if (result.reason === "invalid_hash") {
+          console.log("Hash invalido ou corrompido");
         }
         break;
       }
