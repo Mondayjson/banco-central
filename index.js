@@ -48,10 +48,18 @@ async function deposit(userData) {
     await pressEnter();
     return;
   }
-  const value = await rl.question(" $ Insira um valor: ");
-  const amount = Number(value.replace(",", ".")) * 100;
+  const value = (await rl.question(" $ Insira um valor: ")).trim;
+  const isValidFormat = /^\d+([.,]\d{1,2})?$/.test(value);
 
-  if (!Number.isFinite(amount) || amount <= 0) {
+  if (!isValidFormat) {
+    console.log("Formato inválido! Use o padrão 00,00 (ex: 10,50 ou 10).");
+    await pressEnter();
+    return;
+  }
+
+  const amount = Math.round(Number(value.replace(",", ".")) * 100);
+
+  if (amount <= 0) {
     console.log("Valor inválido!");
     await pressEnter();
     return;
@@ -81,6 +89,7 @@ async function showAccount(userData) {
     if (!options.includes(answer)) {
       console.log("\nResposta Invalida!");
       await pressEnter();
+      continue;
     }
 
     switch (answer) {
