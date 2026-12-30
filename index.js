@@ -45,6 +45,21 @@ function moneyFormat(userData) {
   return currency.format(userData / 100);
 }
 
+async function showHistory(userData) {
+  if (Array.isArray(userData.transactions) && userData.transactions.length === 0) {
+    console.log("Ainda não áh historico de tranferencia na sua conta!");
+    await pressEnter();
+    return;
+  }
+  for (const transactions of userData.transactions) {
+    console.log("");
+    console.log(transactions.type);
+    console.log(moneyFormat(transactions.amount));
+    console.log(new Date(transactions.date).toLocaleString("pt-BR"), "\n");
+  }
+  await pressEnter();
+}
+
 async function witchdraw(userData) {
   const users = await loadUsers();
   const account = users.find((user) => user.id === userData.id);
@@ -74,11 +89,22 @@ async function witchdraw(userData) {
     return;
   }
 
+  account.transactions.push({
+    id: randomUUID(),
+    type: "witchdraw",
+    amount,
+    date: new Date().toISOString(),
+  });
+
   account.balance -= amount;
+
   const data = JSON.stringify(users, null, 2);
 
   await fs.writeFile("./users.json", data);
+
   userData.balance = account.balance;
+  userData.transactions = account.transactions;
+
   console.log("\nRetirada efetuada com sucesso!");
   console.log("Quantia de: ", moneyFormat(amount));
   await pressEnter();
@@ -109,12 +135,22 @@ async function deposit(userData) {
     return;
   }
 
+  account.transactions.push({
+    id: randomUUID(),
+    type: "deposit",
+    amount,
+    date: new Date().toISOString(),
+  });
+
   account.balance += amount;
 
   const data = JSON.stringify(users, null, 2);
 
   await fs.writeFile("./users.json", data);
+
   userData.balance = account.balance;
+  userData.transactions = account.transactions;
+
   console.log("Depositado com sucesso!");
   console.log("Quantia de: ", moneyFormat(amount));
   await pressEnter();
@@ -147,7 +183,7 @@ async function showAccount(userData) {
         break;
 
       case "3":
-        //
+        await showHistory(userData);
         break;
 
       case "4":
