@@ -1,19 +1,34 @@
-const readline = require("node:readline/promises");
-const fs = require("node:fs/promises");
-const { randomUUID } = require("node:crypto");
-const crypto = require("node:crypto");
-const { promisify } = require("node:util");
-const { compose } = require("node:stream");
+import { createInterface } from "node:readline/promises";
+import fs from "node:fs/promises";
+import { randomUUID, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
+import chalk from "chalk";
 
-const scryptAsync = promisify(crypto.scrypt);
+const scryptAsync = promisify(scrypt);
 
-const rl = readline.createInterface({
+const rl = createInterface({
   input: process.stdin,
   output: process.stdout,
 });
 
 function showWelcome() {
+  console.clear();
+  console.log("██████╗  █████╗ ███╗   ██╗ ██████╗ ██████╗");
+  console.log("██╔══██╗██╔══██╗████╗  ██║██╔════╝██╔═══██╗");
+  console.log("██████╔╝███████║██╔██╗ ██║██║     ██║   ██║");
+  console.log("██╔══██╗██╔══██║██║╚██╗██║██║     ██║   ██║");
+  console.log("██████╔╝██║  ██║██║ ╚████║╚██████╗╚██████╔╝");
+  console.log("╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚═════╝");
   console.log("Seja bem-vindo ao Banco Central\n");
+  console.log("████████");
+  console.log("████████");
+
+  console.log(
+    chalk.bgHex("#00AEEF")("          ") +
+      chalk.bgHex("#EC008C")("          ") +
+      chalk.bgHex("#FFF200")("          ") +
+      chalk.bgHex("#231F20")("          "),
+  );
 }
 
 function showMenu() {
@@ -373,7 +388,7 @@ async function validateLogin(credentials) {
     };
   }
 
-  const isValid = crypto.timingSafeEqual(checkHash, storedHash);
+  const isValid = timingSafeEqual(checkHash, storedHash);
 
   if (isValid) {
     return {
@@ -411,7 +426,7 @@ async function createAccount(credentials) {
     return;
   }
 
-  const salt = crypto.randomBytes(16).toString("hex");
+  const salt = randomBytes(16).toString("hex");
   const derivedKey = await scryptAsync(credentials.key, salt, 64);
   const hash = derivedKey.toString("hex");
 
@@ -447,9 +462,11 @@ async function checkAnswer() {
       console.log("O Banco Central agradeçe sua preferencia até mais!");
       return { action: "exit" };
     } else {
-      console.log("\nRESPOSTA INVALIDA!\n");
+      console.clear();
+      console.log("\nRESPOSTA INVALIDA!");
       await pressEnter();
       console.clear();
+      showWelcome();
       showMenu();
     }
   }

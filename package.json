@@ -1,0 +1,23 @@
+{
+  "name": "bank",
+  "version": "1.0.0",
+  "description": "simulador de banco 2027 :P",
+  "homepage": "https://github.com/Mondayjson/banco-central#readme",
+  "bugs": {
+    "url": "https://github.com/Mondayjson/banco-central/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mondayjson/banco-central.git"
+  },
+  "license": "MIT",
+  "author": "La Praga",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "chalk": "^6.0.1"
+  }
+}
