@@ -370,6 +370,12 @@ async function createAccount(credentials) {
     return;
   }
 
+  if (!credentials.user.trim() || !credentials.key.trim()) {
+    console.log("\nUsername e senha não podem ficar vazios!");
+    await pressEnter();
+    return;
+  }
+
   const salt = crypto.randomBytes(16).toString("hex");
   const derivedKey = await scryptAsync(credentials.key, salt, 64);
   const hash = derivedKey.toString("hex");
