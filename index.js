@@ -37,7 +37,51 @@ function moneyFormat(userData) {
     style: "currency",
     currency: "BRL",
   });
-  return currency.format(userData.balance / 100);
+
+  if (typeof userData === "object" && userData !== null) {
+    return currency.format(userData.balance / 100);
+  }
+
+  return currency.format(userData / 100);
+}
+
+async function witchdraw(userData) {
+  const users = await loadUsers();
+  const account = users.find((user) => user.id === userData.id);
+  if (!account) {
+    console.log("Conta não encontrada!");
+    await pressEnter();
+    return;
+  }
+  const value = (await rl.question(" $ Quanto deseja retirar?: ")).trim();
+  const isValidFormat = /^\d+([.,]\d{1,2})?$/.test(value);
+
+  if (!isValidFormat) {
+    console.log("Formato inválido! Use o padrão 00,00 (ex: 10,50 ou 10).");
+    await pressEnter();
+    return;
+  }
+
+  const amount = Math.round(Number(value.replace(",", ".")) * 100);
+
+  if (amount <= 0) {
+    console.log("Valor inválido");
+    await pressEnter();
+    return;
+  } else if (amount > account.balance) {
+    console.log("\nDebito maior que o saldo atual da conta!");
+    await pressEnter();
+    return;
+  }
+
+  account.balance -= amount;
+  const data = JSON.stringify(users, null, 2);
+
+  await fs.writeFile("./users.json", data);
+  userData.balance = account.balance;
+  console.log("\nRetirada efetuada com sucesso!");
+  console.log("Quantia de: ", moneyFormat(amount));
+  await pressEnter();
 }
 
 async function deposit(userData) {
@@ -48,7 +92,7 @@ async function deposit(userData) {
     await pressEnter();
     return;
   }
-  const value = (await rl.question(" $ Insira um valor: ")).trim;
+  const value = (await rl.question(" $ Insira um valor: ")).trim();
   const isValidFormat = /^\d+([.,]\d{1,2})?$/.test(value);
 
   if (!isValidFormat) {
@@ -71,7 +115,8 @@ async function deposit(userData) {
 
   await fs.writeFile("./users.json", data);
   userData.balance = account.balance;
-  console.log("Depositado!");
+  console.log("Depositado com sucesso!");
+  console.log("Quantia de: ", moneyFormat(amount));
   await pressEnter();
 }
 
@@ -110,7 +155,7 @@ async function showAccount(userData) {
         break;
 
       case "5":
-        //
+        await witchdraw(userData);
         break;
 
       case "6":
