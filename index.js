@@ -19,31 +19,22 @@ function showWelcome() {
   console.log("██╔══██╗██╔══██║██║╚██╗██║██║     ██║   ██║");
   console.log("██████╔╝██║  ██║██║ ╚████║╚██████╗╚██████╔╝");
   console.log("╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚═════╝");
-  console.log("Seja bem-vindo ao Banco Central\n");
-  console.log("████████");
-  console.log("████████");
-
-  console.log(
-    chalk.bgHex("#00AEEF")("          ") +
-      chalk.bgHex("#EC008C")("          ") +
-      chalk.bgHex("#FFF200")("          ") +
-      chalk.bgHex("#231F20")("          "),
-  );
+  console.log(chalk.bold(" Seja bem-vindo ao Banco Central "));
 }
-
 function showMenu() {
+  console.log(chalk.black.bgWhite("\nMENU:"));
   console.log("[1]Entrar");
   console.log("[2]Cadastrar");
   console.log("[3]Sair");
 }
 
 async function pressEnter() {
-  return await rl.question("ENTER: \n");
+  return await rl.question(chalk.grey.bold("ENTER:"));
 }
 
 async function showBalance(userData) {
   const balance = moneyFormat(userData);
-  console.log(`\n${userData.user} seu saldo é de:`);
+  console.log(chalk.green.bold(`\n${userData.user} seu saldo é de:`));
   console.log(balance);
   await pressEnter();
   console.clear();
@@ -64,7 +55,7 @@ function moneyFormat(userData) {
 
 async function showHistory(userData) {
   if (Array.isArray(userData.transactions) && userData.transactions.length === 0) {
-    console.log("Ainda não áh historico de tranferencia na sua conta!");
+    console.log(chalk.yellow.bold("Ainda não áh historico de tranferencia na sua conta!"));
     await pressEnter();
     console.clear();
     return;
@@ -81,41 +72,41 @@ async function showHistory(userData) {
 
 async function doPix(userData) {
   const users = await loadUsers();
-  const pixKey = (await rl.question("Informe a chave pix: ")).trim();
+  const pixKey = (await rl.question(chalk.yellow.bold("Informe a chave pix: "))).trim();
   console.clear();
 
   const sender = users.find((user) => user.id === userData.id);
   const recipient = users.find((user) => user.id === pixKey);
 
   if (!recipient) {
-    console.log("Destinatario não encontrado ou chave pix Invalida!");
+    console.log(chalk.red.bold("Destinatario não encontrado ou chave pix Invalida!"));
     await pressEnter();
     console.clear();
     return;
   } else if (!sender) {
-    console.log("Remetente não encontrado!");
+    console.log(chalk.red.bold("Remetente não encontrado!"));
     await pressEnter();
     console.clear();
     return;
   }
 
   if (recipient.id === sender.id) {
-    console.log("\nQuerendo enviar pix para si mesmo?");
-    console.log("Achou mesmo que eu não ia pensar nessa possibilidade?");
-    console.log("É muito amor proprio! Transação negada!");
+    console.log(chalk.cyan.bold("\nQuerendo enviar pix para si mesmo?"));
+    console.log(chalk.yellow.bold("Achou mesmo que eu não ia pensar nessa possibilidade?"));
+    console.log(chalk.red.bold("É muito amor proprio! Transação negada!"));
     await pressEnter();
     console.clear();
     return;
   }
 
-  console.log(`\nDono da conta: ${recipient.user}`);
-  const value = (await rl.question(" $ Quanto deseja enviar?: ")).trim();
+  console.log(chalk.green.bold(`\nDono da conta: ${recipient.user}`));
+  const value = (await rl.question(chalk.yellow.bold(" $ Quanto deseja enviar?: "))).trim();
   console.clear();
 
   const isValidFormat = /^\d+([.,]\d{1,2})?$/.test(value);
 
   if (!isValidFormat) {
-    console.log("Formato inválido! Use o padrão 00,00 (ex: 10,50 ou 10)");
+    console.log(chalk.red.bold("Formato inválido! Use o padrão 00,00 (ex: 10,50 ou 10)"));
     await pressEnter();
     console.clear();
     return;
@@ -124,12 +115,12 @@ async function doPix(userData) {
   const amount = Math.round(Number(value.replace(",", ".")) * 100);
 
   if (amount <= 0) {
-    console.log("Valor inválido");
+    console.log(chalk.red.bold("Valor inválido"));
     await pressEnter();
     console.clear();
     return;
   } else if (amount > sender.balance) {
-    console.log("\nDebito maior que o saldo atual da conta!");
+    console.log(chalk.red.bold("\nDebito maior que o saldo atual da conta!"));
     await pressEnter();
     console.clear();
     return;
@@ -161,8 +152,8 @@ async function doPix(userData) {
   userData.balance = sender.balance;
   userData.transactions = sender.transactions;
 
-  console.log("Pix feito com sucesso!");
-  console.log("Quantia de: ", moneyFormat(amount));
+  console.log(chalk.green.bold("Pix feito com sucesso!"));
+  console.log(chalk.bold("Quantia de: ", moneyFormat(amount)));
   await pressEnter();
   console.clear();
 }
@@ -171,16 +162,16 @@ async function witchdraw(userData) {
   const users = await loadUsers();
   const account = users.find((user) => user.id === userData.id);
   if (!account) {
-    console.log("Conta não encontrada!");
+    console.log(chalk.red.bold("Conta não encontrada!"));
     await pressEnter();
     console.clear();
     return;
   }
-  const value = (await rl.question(" $ Quanto deseja retirar?: ")).trim();
+  const value = (await rl.question(chalk.yellow.bold(" $ Quanto deseja retirar?: "))).trim();
   const isValidFormat = /^\d+([.,]\d{1,2})?$/.test(value);
 
   if (!isValidFormat) {
-    console.log("Formato inválido! Use o padrão 00,00 (ex: 10,50 ou 10)");
+    console.log(chalk.red.bold("Formato inválido! Use o padrão 00,00 (ex: 10,50 ou 10)"));
     await pressEnter();
     console.clear();
     return;
@@ -189,12 +180,12 @@ async function witchdraw(userData) {
   const amount = Math.round(Number(value.replace(",", ".")) * 100);
 
   if (amount <= 0) {
-    console.log("Valor inválido");
+    console.log(chalk.red.bold("Valor inválido"));
     await pressEnter();
     console.clear();
     return;
   } else if (amount > account.balance) {
-    console.log("\nDebito maior que o saldo atual da conta!");
+    console.log(chalk.red.bold("\nDebito maior que o saldo atual da conta!"));
     await pressEnter();
     console.clear();
     return;
@@ -216,8 +207,8 @@ async function witchdraw(userData) {
   userData.balance = account.balance;
   userData.transactions = account.transactions;
 
-  console.log("\nRetirada efetuada com sucesso!");
-  console.log("Quantia de: ", moneyFormat(amount));
+  console.log(chalk.green.bold("\nRetirada efetuada com sucesso!"));
+  console.log(chalk.bold("Quantia de: ", moneyFormat(amount)));
   await pressEnter();
   console.clear();
 }
@@ -226,16 +217,16 @@ async function deposit(userData) {
   const users = await loadUsers();
   const account = users.find((user) => user.id === userData.id);
   if (!account) {
-    console.log("Conta não encontrada!");
+    console.log(chalk.red.bold("Conta não encontrada!"));
     await pressEnter();
     console.clear();
     return;
   }
-  const value = (await rl.question(" $ Insira um valor: ")).trim();
+  const value = (await rl.question(chalk.yellow.bold(" $ Insira um valor: "))).trim();
   const isValidFormat = /^\d+([.,]\d{1,2})?$/.test(value);
 
   if (!isValidFormat) {
-    console.log("Formato inválido! Use o padrão 00,00 (ex: 10,50 ou 10).");
+    console.log(chalk.red.bold("Formato inválido! Use o padrão 00,00 (ex: 10,50 ou 10)."));
     await pressEnter();
     console.clear();
     return;
@@ -244,7 +235,7 @@ async function deposit(userData) {
   const amount = Math.round(Number(value.replace(",", ".")) * 100);
 
   if (amount <= 0) {
-    console.log("Valor inválido!");
+    console.log(chalk.red.bold("Valor inválido!"));
     await pressEnter();
     console.clear();
     return;
@@ -266,8 +257,8 @@ async function deposit(userData) {
   userData.balance = account.balance;
   userData.transactions = account.transactions;
 
-  console.log("Depositado com sucesso!");
-  console.log("Quantia de: ", moneyFormat(amount));
+  console.log(chalk.green.bold("Depositado com sucesso!"));
+  console.log(chalk.bold("Quantia de: ", moneyFormat(amount)));
   await pressEnter();
   console.clear();
 }
@@ -275,16 +266,16 @@ async function deposit(userData) {
 async function showAccount(userData) {
   const options = ["1", "2", "3", "4", "5", "6"];
   while (true) {
-    console.log("\nUsername: ", userData.user);
-    console.log("Chave pix: ", userData.id);
+    console.log(chalk.green.bold("\nUsername: ", userData.user));
+    console.log(chalk.cyan.bold("Chave pix: ", userData.id));
 
-    console.log("\nMENU");
+    console.log(chalk.black.bgWhite("\nMENU:"));
     console.log("[1]Saldo", "[2]Pix", "[3]Historico");
     console.log("[4]Deposito", "[5]Saque", "[6]Sair");
 
-    const answer = await rl.question("Aguardando resposta: \n");
+    const answer = await rl.question(chalk.yellow.bold("\nAguardando resposta: \n"));
     if (!options.includes(answer)) {
-      console.log("\nResposta Invalida!");
+      console.log(chalk.red.bold("\nResposta Invalida!"));
       await pressEnter();
       console.clear();
       continue;
@@ -336,9 +327,9 @@ async function makeUsersFile() {
 }
 
 async function showEntrar() {
-  const user = await rl.question("Username: \n");
+  const user = await rl.question(chalk.bold("Username: \n"));
   console.clear();
-  const key = await rl.question("Password: \n");
+  const key = await rl.question(chalk.bold("Password: \n"));
   console.clear();
 
   return {
@@ -349,9 +340,9 @@ async function showEntrar() {
 }
 
 async function showCadastro() {
-  const user = await rl.question("Username: ");
+  const user = await rl.question(chalk.bold("Username: "));
   console.clear();
-  const key = await rl.question("Password: ");
+  const key = await rl.question(chalk.bold("Password: "));
   console.clear();
 
   return {
@@ -413,14 +404,14 @@ async function createAccount(credentials) {
   const exist = usersObj.some((user) => user.user === credentials.user);
 
   if (exist) {
-    console.log("\nUsername Indisponivel!");
+    console.log(chalk.red.bold("\nUsername Indisponivel!"));
     await pressEnter();
     console.clear();
     return;
   }
 
   if (!credentials.user.trim() || !credentials.key.trim()) {
-    console.log("\nUsername e senha não podem ficar vazios!");
+    console.log(chalk.red.bold("\nUsername e senha não podem ficar vazios!"));
     await pressEnter();
     console.clear();
     return;
@@ -441,7 +432,7 @@ async function createAccount(credentials) {
   usersObj.push(newUser);
   const data = JSON.stringify(usersObj, null, 2);
   await fs.writeFile("./users.json", data);
-  console.log("\nConta cadastrada com sucesso!");
+  console.log(chalk.green.bold("\nConta cadastrada com sucesso!"));
   await pressEnter();
   console.clear();
   return;
@@ -449,7 +440,7 @@ async function createAccount(credentials) {
 
 async function checkAnswer() {
   while (true) {
-    const r = await rl.question("Aguardando resposta: \n");
+    const r = await rl.question(chalk.yellow.bold("\nAguardando resposta: \n"));
 
     if (r === "1") {
       console.clear();
@@ -459,11 +450,11 @@ async function checkAnswer() {
       return await showCadastro();
     } else if (r === "3") {
       console.clear();
-      console.log("O Banco Central agradeçe sua preferencia até mais!");
+      console.log(chalk.green.bold("O Banco Central agradeçe sua preferencia até mais!"));
       return { action: "exit" };
     } else {
       console.clear();
-      console.log("\nRESPOSTA INVALIDA!");
+      console.log(chalk.red.bold("\nRESPOSTA INVALIDA!"));
       await pressEnter();
       console.clear();
       showWelcome();
@@ -487,15 +478,15 @@ async function inicio() {
         if (result.success) {
           await showAccount(result.data);
         } else if (result.reason === "invalid_password") {
-          console.log("\nsenha incorreta!");
+          console.log(chalk.red.bold("\nsenha incorreta!"));
           await pressEnter();
           console.clear();
         } else if (result.reason === "user_not_found") {
-          console.log("\nusuario não encontrado");
+          console.log(chalk.red.bold("\nusuario não encontrado"));
           await pressEnter();
           console.clear();
         } else if (result.reason === "invalid_hash") {
-          console.log("\nHash invalido ou corrompido");
+          console.log(chalk.red.bold("\nHash invalido ou corrompido"));
           await pressEnter();
           console.clear();
         }
