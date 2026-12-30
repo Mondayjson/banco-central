@@ -60,6 +60,85 @@ async function showHistory(userData) {
   await pressEnter();
 }
 
+async function doPix(userData) {
+  const users = await loadUsers();
+  const pixKey = (await rl.question("Informe a chave pix:")).trim();
+
+  const sender = users.find((user) => user.id === userData.id);
+  const recipient = users.find((user) => user.id === pixKey);
+
+  if (!recipient) {
+    console.log("Destinatario não encontrado ou chave pix Invalida!");
+    await pressEnter();
+    return;
+  } else if (!sender) {
+    console.log("Remetente não encontrado!");
+    await pressEnter();
+    return;
+  }
+
+  if (recipient.id === sender.id) {
+    console.log("\nQuerendo enviar pix para si mesmo?");
+    console.log("Achou mesmo que eu não ia pensar nessa possibilidade?");
+    console.log("É muito amor proprio! Transação negada!");
+    await pressEnter();
+    return;
+  }
+
+  console.log(`\nDono da conta: ${recipient.user}`);
+  const value = (await rl.question(" $ Quanto deseja enviar?: ")).trim();
+
+  const isValidFormat = /^\d+([.,]\d{1,2})?$/.test(value);
+
+  if (!isValidFormat) {
+    console.log("Formato inválido! Use o padrão 00,00 (ex: 10,50 ou 10)");
+    await pressEnter();
+    return;
+  }
+
+  const amount = Math.round(Number(value.replace(",", ".")) * 100);
+
+  if (amount <= 0) {
+    console.log("Valor inválido");
+    await pressEnter();
+    return;
+  } else if (amount > sender.balance) {
+    console.log("\nDebito maior que o saldo atual da conta!");
+    await pressEnter();
+    return;
+  }
+
+  const date = new Date().toISOString();
+
+  sender.transactions.push({
+    id: randomUUID(),
+    type: "pix_sent",
+    amount,
+    date,
+  });
+
+  recipient.transactions.push({
+    id: randomUUID(),
+    type: "pix_received",
+    amount,
+    date,
+  });
+
+  sender.balance -= amount;
+  recipient.balance += amount;
+
+  const data = JSON.stringify(users, null, 2);
+
+  await fs.writeFile("./users.json", data);
+
+  userData.balance = sender.balance;
+  userData.transactions = sender.transactions;
+
+  console.log("Pix feito com sucesso!");
+  console.log("Quantia de: ", moneyFormat(amount));
+  await pressEnter();
+}
+
 async function witchdraw(userData) {
   const users = await loadUsers();
   const account = users.find((user) => user.id === userData.id);
@@ -72,7 +151,7 @@ async function witchdraw(userData) {
   const isValidFormat = /^\d+([.,]\d{1,2})?$/.test(value);
 
   if (!isValidFormat) {
-    console.log("Formato inválido! Use o padrão 00,00 (ex: 10,50 ou 10).");
+    console.log("Formato inválido! Use o padrão 00,00 (ex: 10,50 ou 10)");
     await pressEnter();
     return;
   }
@@ -179,7 +258,7 @@ async function showAccount(userData) {
         break;
 
       case "2":
-        //
+        await doPix(userData);
         break;
 
       case "3":
