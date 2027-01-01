@@ -5,7 +5,8 @@ import { promisify } from "node:util";
 import chalk from "chalk";
 
 const scryptAsync = promisify(scrypt);
-
+const sleep = (ms) =>
+  new Promise(resolve => setTimeout(resolve, ms));
 const rl = createInterface({
   input: process.stdin,
   output: process.stdout,
@@ -52,12 +53,93 @@ function moneyFormat(userData) {
 
   return currency.format(userData / 100);
 }
+async function asyncmsg() {
+
+  await sleep(100)
+  console.log(
+    "[ FATAL ERROR ] — KERNEL_EXCEPTION_0x0000NULL",
+
+    "[22:04:13.001] Initializing reality.engine...",
+    "[22:04:13.002] WARNING: Memory address 0xVOID is unreachable.",
+    "[22:04:13.004] Loading consciousness.dll........ FAILED",
+    "[22:04:13.005] ERROR: Time variable is not responding.",
+    "[22:04:13.006] Attempting to restore previous timeline...")
+
+  await sleep(200)
+  console.log("> 0x00000000: SYSTEM BREACH DETECTED",
+    "> 0x00000001: UNKNOWN ENTITY FOUND IN MEMORY",
+    "> 0x00000002: REALITY BUFFER OVERFLOW",
+    "> 0x00000003: USER_SESSION CORRUPTED",
+    "> 0x00000004: WHY ARE YOU STILL RUNNING?")
+
+  await sleep(400)
+  console.log("[!!!] CRITICAL EXCEPTION: EXISTENCE_NOT_FOUND",
+
+    "Reconstructing system...",
+    "████████░░░░░░░░ 47%")
+
+  await sleep(900)
+  console.clear()
+  console.log("THE VOID HAS RETURNED.")
+
+
+  await sleep(1000)
+  console.clear()
+  console.log("")
+
+  await sleep(1100)
+  console.clear()
+  console.log("THE VOID HAS RETURNED.")
+
+  await sleep(1200)
+  console.clear()
+  console.log("")
+
+  await sleep(1300)
+  console.clear()
+  console.log("THE VOID HAS RETURNED.")
+
+  await sleep(1500)
+
+}
+
+async function easterEgg(param) {
+  const alert = 10000
+  const limit = 1000000000
+  const danger = 100000000000000
+
+  if (param >= alert && param < limit) {
+    console.log(chalk.yellow.bold(" ! Cuidado com depositos altos"))
+    await pressEnter()
+    console.clear()
+  } else if (param >= limit && param <= danger) {
+    await asyncmsg()
+    console.clear()
+    await rl.question(chalk.yellow.bold("continue?"))
+  } else if (param > danger) {
+    const frase = "WHAT HAVE YOU DONE???"
+    const frase2 = "I WARNED YOUUU!!!"
+    while (true) {
+      console.log(chalk.red.bold(frase))
+      console.log(chalk.yellow.bold(frase2))
+    }
+  }
+}
+
+async function easterEgg2() {
+  console.log(chalk.yellow.bold("THE ABSOLUTE SOLVER WATCHES YOU..."))
+  await pressEnter()
+  console.clear()
+}
 
 async function showHistory(userData) {
+  console.clear()
   if (Array.isArray(userData.transactions) && userData.transactions.length === 0) {
     console.log(chalk.yellow.bold("Ainda não áh historico de tranferencia na sua conta!"));
     await pressEnter();
-    console.clear();
+    console.clear()
+    showWelcome()
+    showMenu()
     return;
   }
   for (const transactions of userData.transactions) {
@@ -240,6 +322,7 @@ async function deposit(userData) {
     console.clear();
     return;
   }
+  await easterEgg(amount)
 
   account.transactions.push({
     id: randomUUID(),
@@ -274,6 +357,7 @@ async function showAccount(userData) {
     console.log("[4]Deposito", "[5]Saque", "[6]Sair");
 
     const answer = await rl.question(chalk.yellow.bold("\nAguardando resposta: \n"));
+    console.clear()
     if (!options.includes(answer)) {
       console.log(chalk.red.bold("\nResposta Invalida!"));
       await pressEnter();
@@ -442,7 +526,11 @@ async function checkAnswer() {
   while (true) {
     const r = await rl.question(chalk.yellow.bold("\nAguardando resposta: \n"));
 
-    if (r === "1") {
+    if (r === "000") {
+      console.clear()
+      await easterEgg2()
+      return
+    } else if (r === "1") {
       console.clear();
       return await showEntrar();
     } else if (r === "2") {
@@ -470,7 +558,11 @@ async function inicio() {
     showWelcome();
     showMenu();
 
-    const answer = await checkAnswer();
+    let answer = await checkAnswer();
+
+    if (typeof answer !== "object") {
+      continue
+    }
 
     switch (answer.action) {
       case "login": {
